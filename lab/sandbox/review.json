@@ -3236,6 +3236,12 @@
    "name": "아슬아슬 송구 · 11-27",
    "watch": "r8try1.json",
    "items": []
+  },
+  {
+   "id": "r9",
+   "name": "무작위 20 · 12-02",
+   "watch": "r9.json",
+   "items": []
   }
  ]
 }
