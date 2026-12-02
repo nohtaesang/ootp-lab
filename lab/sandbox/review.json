@@ -3242,6 +3242,12 @@
    "name": "무작위 20 · 12-02",
    "watch": "r9.json",
    "items": []
+  },
+  {
+   "id": "rq",
+   "name": "규칙 질문 · 12-03",
+   "watch": "rq.json",
+   "items": []
   }
  ]
 }
