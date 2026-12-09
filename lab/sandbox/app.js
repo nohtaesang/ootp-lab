@@ -11,6 +11,7 @@ const ctx = canvas.getContext('2d');
 
 let wasm = null;
 let FIELD = null;
+let FIELD0 = null; // 기본 구장 — 장면에 담장(input.fence · 실제 경기 구장)이 있으면 FIELD 는 그 담장으로 다시 받는다(r10b 1004)
 let SCENES = [];
 let TL = null;
 let mark = null;
@@ -591,6 +592,8 @@ function setPlaying(on) {
 }
 
 function show(input) {
+  const fz = input.fence || (input.input && input.input.fence);
+  FIELD = fz ? call('field_at', JSON.stringify(fz)) : FIELD0;
   const res = call('run', JSON.stringify(input));
   if (res.error) {
     console.error(res.error);
@@ -855,7 +858,7 @@ async function boot() {
   tabs();
   const bytes = await (await fetch('playfield.wasm', { cache: 'no-cache' })).arrayBuffer();
   wasm = (await WebAssembly.instantiate(bytes, {})).instance;
-  FIELD = call('field');
+  FIELD = FIELD0 = call('field');
   SCENES = call('scenes');
   // 경기 보기(#2267 · ?watch 또는 ?watch=파일): watch-game 이 쓴 한 경기의 사건 순서 장면으로 바꾼다 — 재생 중엔 상황만 · 끝나면 엔진 결과 이름
   const wq = new URLSearchParams(location.search).get('watch');
