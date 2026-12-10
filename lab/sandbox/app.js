@@ -82,7 +82,7 @@ const VIEW = { x0: -100, x1: 100, y0: -22, y1: 132 };
 // 그림용 치수(m · 모양만 · 판정과 무관): 내야 흙 원호 반지름(투수판 기준) · 안쪽 잔디 비율 · 마운드 · 홈 흙 · 바둑알 · 공
 // hopSlow · hopFast: 땅 찍는 원 크기 — 바닥 찍는 순간 수평 속도(m/s)가 hopSlow 이하면 가장 큰 원(landR) · hopFast 이상이면 가장 작은 원(0.3배)
 // callS: 경합 뜬공의 「콜」을 잡기 몇 초 전부터 띄우나
-const LOOK = { callS: 1.5, hopSlow: 12, hopFast: 40, landR: 4.0, bounceS: 1.5, catchS: 0.9, skin: 29, infieldGrass: 0.8, mound: 2.7, home: 4, bag: 0.6, token: 1.1, ball: 0.4, ballGrow: 0.04, groundZ: 0.3, trailStep: 0.05, trailN: 8, dashPeak: 0.95, dashSlackS: 0.3, dashLookS: 1.2, dashBeforeS: 1.0, dashAfterS: 0.5, dashGhostDt: 0.12, dashGhostN: 5, splashS: 0.3, splashR: 2.2, splashZ: 0.02, boxX: 1.0, boxTokenFrac: 0.8, boxBlendS: 0.3, errorS: 1.2, headMinV: 1.0, headLen: 1.4, headW: 0.12, headDt: 0.1 };
+const LOOK = { callS: 1.5, hopSlow: 12, hopFast: 40, landR: 4.0, bounceS: 1.5, catchS: 0.9, skin: 29, infieldGrass: 0.8, mound: 2.7, home: 4, bag: 0.6, token: 1.1, ball: 0.4, ballGrow: 0.04, groundZ: 0.3, trailStep: 0.05, trailN: 8, dashPeak: 0.95, dashSlackS: 0.3, dashLookS: 1.2, dashBeforeS: 1.0, dashAfterS: 0.5, dashGhostDt: 0.12, dashGhostN: 5, splashS: 0.3, splashR: 2.2, splashZ: 0.02, boxX: 1.0, boxTokenFrac: 0.8, boxBlendS: 0.3, errorS: 1.2, headMinV: 1.0, headLen: 1.4, headW: 0.12, headDt: 0.1, stepDelayS: 0.3, stepS: 0.8, stepSide: 0.8, stepBack: 2.0 };
 let S = { k: 1, ox: 0, oy: 0, dpr: 1 };
 function fit() {
   const r = canvas.getBoundingClientRect();
@@ -301,7 +301,12 @@ function draw() {
   // 견제 · 도루처럼 타자가 안 뛰는 장면은 엔진이 타자를 안 넘긴다 — 타석에 서 있는 타자를 그린다(2026-11-25 r8 12 친구 「타자가 없대」)
   if (boxSide && !TL.runners.some((r) => r.id === 0)) {
     const px = Math.max(LOOK.boxX * S.k, LOOK.boxTokenFrac * Math.max(7, LOOK.token * S.k));
-    token(boxSide * px / S.k, 0, C.runner, RUNNER[0], 1);
+    // 폭투 · 포일로 3루 주자가 홈에 오면(홈 승부) 타자는 공이 빠진 걸 보고 자기 타석 쪽 뒤로 몇 걸음 빠진다(친구 r10b 1006 · 복창 2026-12-10 맞아 · 원칙 R40)
+    const loose = SCENE && SCENE.input && SCENE.input.scene === 'loose';
+    const miss = TL.events.find((e) => e.kind === 'miss');
+    const home3 = TL.events.some((e) => (e.kind === 'score' || e.kind === 'touch') && e.runner === 3 && e.base === 4);
+    const k = loose && miss && home3 ? Math.min(1, Math.max(0, (t - miss.t - LOOK.stepDelayS) / LOOK.stepS)) : 0;
+    token(boxSide * (px / S.k + LOOK.stepSide * k), -LOOK.stepBack * k, C.runner, RUNNER[0], 1);
   }
   let plan = null;
   for (const p of TL.plans) if (p.t <= t) plan = p;
